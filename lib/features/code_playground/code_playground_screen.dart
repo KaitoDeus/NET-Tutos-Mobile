@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -582,8 +582,14 @@ class _CodePlaygroundScreenState extends ConsumerState<CodePlaygroundScreen> {
           MarkdownBody(
             data: res.responseMarkdown,
             selectable: true,
-            styleSheet: MarkdownStyleSheet.fromTheme(Theme.of(context)).copyWith(
+            styleSheet: MarkdownStyleSheet(
               p: TextStyle(fontSize: 13, height: 1.5, color: context.textPrimary),
+              h1: Theme.of(context).textTheme.titleLarge?.copyWith(color: context.textPrimary),
+              h2: Theme.of(context).textTheme.titleMedium?.copyWith(color: context.textPrimary),
+              h3: Theme.of(context).textTheme.titleSmall?.copyWith(color: context.textPrimary),
+              strong: TextStyle(fontWeight: FontWeight.w700, color: context.textPrimary),
+              em: TextStyle(fontStyle: FontStyle.italic, color: context.textPrimary),
+              listBullet: TextStyle(fontSize: 13, height: 1.5, color: context.textSecondary),
               code: TextStyle(
                 fontFamily: AppTokens.monoFontFamily,
                 fontSize: 12.5,
