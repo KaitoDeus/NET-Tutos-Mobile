@@ -20,12 +20,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _emailCtrl = TextEditingController();
   final _fullNameCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
+  final _twoFactorCodeCtrl = TextEditingController();
   final _serverUrlCtrl = TextEditingController();
 
   bool _isRegisterMode = false;
   bool _obscurePassword = true;
   bool _submitting = false;
   bool _showServerEditor = false;
+  bool _requiresTwoFactor = false;
+  bool _useRecoveryCode = false;
+  String? _twoFactorToken;
   String? _errorMessage;
   String? _serverSavedMessage;
   LeaderboardResponse? _rankSnapshot;
@@ -65,6 +69,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     _emailCtrl.dispose();
     _fullNameCtrl.dispose();
     _passwordCtrl.dispose();
+    _twoFactorCodeCtrl.dispose();
     _serverUrlCtrl.dispose();
     super.dispose();
   }
@@ -106,9 +111,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (!mounted) return;
     if (result.isSuccess) {
       _passwordCtrl.clear();
-      setState(() => _submitting = false);
+      _twoFactorCodeCtrl.clear();
+      setState(() {
+        _submitting = false;
+        _requiresTwoFactor = false;
+        _twoFactorToken = null;
+      });
       ref.read(dataRefreshTickProvider.notifier).state++;
       await _loadRankAndBadges();
+    } else if (result.requiresTwoFactor && (result.twoFactorToken?.isNotEmpty ?? false)) {
+      _twoFactorCodeCtrl.clear();
+      setState(() {
+        _submitting = false;
+        _requiresTwoFactor = true;
+        _useRecoveryCode = false;
+        _twoFactorToken = result.twoFactorToken;
+        _errorMessage = null;
+      });
     } else {
       setState(() {
         _submitting = false;
@@ -118,6 +137,55 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   'Xác thực thất bại. Vui lòng kiểm tra thông tin đăng nhập.',
                   'Authentication failed. Please check your credentials.',
                 );
+      });
+    }
+  }
+
+  Future<void> _submitTwoFactor() async {
+    if (_submitting || _twoFactorToken == null) return;
+    final code = _twoFactorCodeCtrl.text.trim();
+    if (code.isEmpty) {
+      setState(() {
+        _errorMessage = ref.read(stringsProvider).t(
+              'Vui lòng nhập mã xác thực 2FA.',
+              'Please enter your verification code.',
+            );
+      });
+      return;
+    }
+
+    setState(() {
+      _submitting = true;
+      _errorMessage = null;
+    });
+
+    final result = await ref.read(authProvider.notifier).verifyTwoFactor(
+          twoFactorToken: _twoFactorToken!,
+          code: code,
+          isRecoveryCode: _useRecoveryCode,
+        );
+
+    if (!mounted) return;
+    if (result.isSuccess) {
+      _passwordCtrl.clear();
+      _twoFactorCodeCtrl.clear();
+      setState(() {
+        _submitting = false;
+        _requiresTwoFactor = false;
+        _twoFactorToken = null;
+      });
+      ref.read(dataRefreshTickProvider.notifier).state++;
+      await _loadRankAndBadges();
+    } else {
+      setState(() {
+        _submitting = false;
+        _errorMessage = result.message.trim().isNotEmpty
+            ? result.message
+            : ref.read(stringsProvider).t('Mã xác thực không hợp lệ.', 'Invalid verification code.');
+        if (!result.requiresTwoFactor) {
+          _requiresTwoFactor = false;
+          _twoFactorToken = null;
+        }
       });
     }
   }
@@ -551,8 +619,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ],
               ),
               const SizedBox(height: AppTokens.spaceLg),
-              _buildModeTabs(context, s),
-              const SizedBox(height: AppTokens.spaceLg),
+              if (!_requiresTwoFactor) ...[
+                _buildModeTabs(context, s),
+                const SizedBox(height: AppTokens.spaceLg),
+              ],
               if (_errorMessage != null) ...[
                 Container(
                   width: double.infinity,
@@ -582,7 +652,89 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
                 const SizedBox(height: AppTokens.spaceMd),
               ],
-              Form(
+              if (_requiresTwoFactor)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.verified_user_outlined, size: 20, color: AppTokens.primary),
+                        const SizedBox(width: AppTokens.spaceSm),
+                        Expanded(
+                          child: Text(
+                            s.t('Xác thực 2 bước (TOTP MFA)', 'Two-Factor Verification'),
+                            style: Theme.of(context).textTheme.titleSmall?.copyWith(color: context.textPrimary),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppTokens.spaceSm),
+                    Text(
+                      _useRecoveryCode
+                          ? s.t(
+                              'Nhập một mã khôi phục đã lưu khi bật 2FA.',
+                              'Enter one of your saved two-factor recovery codes.',
+                            )
+                          : s.t(
+                              'Nhập mã 6 số từ ứng dụng Authenticator.',
+                              'Enter the 6-digit code from your authenticator app.',
+                            ),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: AppTokens.spaceMd),
+                    TextField(
+                      controller: _twoFactorCodeCtrl,
+                      keyboardType: _useRecoveryCode ? TextInputType.text : TextInputType.number,
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (_) => _submitTwoFactor(),
+                      decoration: InputDecoration(
+                        labelText: _useRecoveryCode
+                            ? s.t('Mã khôi phục', 'Recovery Code')
+                            : s.t('Mã 6 chữ số', '6-Digit Code'),
+                        prefixIcon: const Icon(Icons.key_outlined, size: 18),
+                      ),
+                    ),
+                    const SizedBox(height: AppTokens.spaceMd),
+                    ElevatedButton(
+                      onPressed: _submitting ? null : _submitTwoFactor,
+                      child: _submitting
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                            )
+                          : Text(s.t('Xác nhận & Đăng nhập', 'Verify & Sign In')),
+                    ),
+                    const SizedBox(height: AppTokens.spaceSm),
+                    TextButton(
+                      onPressed: _submitting
+                          ? null
+                          : () => setState(() {
+                                _useRecoveryCode = !_useRecoveryCode;
+                                _twoFactorCodeCtrl.clear();
+                                _errorMessage = null;
+                              }),
+                      child: Text(
+                        _useRecoveryCode
+                            ? s.t('Dùng mã Authenticator 6 số', 'Use 6-digit authenticator code')
+                            : s.t('Dùng mã khôi phục', 'Use a recovery code'),
+                      ),
+                    ),
+                    OutlinedButton(
+                      onPressed: _submitting
+                          ? null
+                          : () => setState(() {
+                                _requiresTwoFactor = false;
+                                _twoFactorToken = null;
+                                _twoFactorCodeCtrl.clear();
+                                _errorMessage = null;
+                              }),
+                      child: Text(s.t('Quay lại đăng nhập', 'Back to Sign In')),
+                    ),
+                  ],
+                )
+              else
+                Form(
                 key: _formKey,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,

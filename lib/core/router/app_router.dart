@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../features/activity/activity_screen.dart';
+import '../../features/arena/arena_screen.dart';
 import '../../features/atus_chat/atus_chat_screen.dart';
 import '../../features/auth/login_screen.dart';
 import '../../features/certificates/certificates_screen.dart';
@@ -14,6 +16,7 @@ import '../../features/flashcards/flashcards_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/leaderboard/leaderboard_screen.dart';
 import '../../features/planner/study_planner_screen.dart';
+import '../../features/projects/projects_screen.dart';
 import '../../features/roadmap/roadmap_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/shell/app_shell.dart';
@@ -134,6 +137,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => ExamSessionScreen(
           categoryId: int.tryParse(state.uri.queryParameters['categoryId'] ?? ''),
         ),
+      ),
+      GoRoute(
+        path: '/arena',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const ArenaScreen(),
+      ),
+      GoRoute(
+        path: '/projects',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const ProjectsScreen(),
+      ),
+      GoRoute(
+        path: '/activity',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const ActivityScreen(),
       ),
     ],
   );

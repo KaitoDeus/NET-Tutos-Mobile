@@ -57,18 +57,24 @@ class AuthResult {
   const AuthResult({
     required this.isSuccess,
     required this.message,
+    this.requiresTwoFactor = false,
+    this.twoFactorToken,
     this.token,
     this.user,
   });
 
   final bool isSuccess;
   final String message;
+  final bool requiresTwoFactor;
+  final String? twoFactorToken;
   final String? token;
   final UserProfile? user;
 
   factory AuthResult.fromJson(Map<String, dynamic> json) => AuthResult(
         isSuccess: json['isSuccess'] == true,
         message: '${json['message'] ?? ''}',
+        requiresTwoFactor: json['requiresTwoFactor'] == true,
+        twoFactorToken: json['twoFactorToken']?.toString(),
         token: json['token']?.toString(),
         user: json['user'] is Map<String, dynamic>
             ? UserProfile.fromJson(json['user'] as Map<String, dynamic>)
@@ -1690,6 +1696,127 @@ class ExamSubmitResult {
             .whereType<Map<String, dynamic>>()
             .map(ExamQuestionOutcome.fromJson)
             .toList(),
+      );
+}
+
+class ArenaRoomItem {
+  const ArenaRoomItem({
+    required this.roomCode,
+    required this.title,
+    this.difficulty = 'Intermediate',
+    this.status = 'Waiting',
+    this.playerCount = 0,
+    this.winnerName,
+  });
+
+  final String roomCode;
+  final String title;
+  final String difficulty;
+  final String status;
+  final int playerCount;
+  final String? winnerName;
+
+  factory ArenaRoomItem.fromJson(Map<String, dynamic> json, bool isEn) {
+    final titleEn = '${json['titleEn'] ?? ''}'.trim();
+    final titleVi = '${json['titleVi'] ?? ''}'.trim();
+    final players = json['players'];
+    return ArenaRoomItem(
+      roomCode: '${json['roomCode'] ?? ''}',
+      title: isEn
+          ? (titleEn.isNotEmpty ? titleEn : titleVi)
+          : (titleVi.isNotEmpty ? titleVi : titleEn),
+      difficulty: '${json['difficulty'] ?? 'Intermediate'}',
+      status: '${json['status'] ?? 'Waiting'}',
+      playerCount: players is List ? players.length : _asInt(json['playerCount']),
+      winnerName: json['winnerName']?.toString(),
+    );
+  }
+}
+
+class ArenaLeaderboardItem {
+  const ArenaLeaderboardItem({
+    required this.playerName,
+    this.eloRating = 1200,
+    this.wins = 0,
+    this.losses = 0,
+  });
+
+  final String playerName;
+  final int eloRating;
+  final int wins;
+  final int losses;
+
+  factory ArenaLeaderboardItem.fromJson(Map<String, dynamic> json) => ArenaLeaderboardItem(
+        playerName: '${json['playerName'] ?? ''}',
+        eloRating: _asInt(json['eloRating'], 1200),
+        wins: _asInt(json['wins']),
+        losses: _asInt(json['losses']),
+      );
+}
+
+class CapstoneProjectItem {
+  const CapstoneProjectItem({
+    required this.id,
+    required this.title,
+    required this.slug,
+    this.shortDescription = '',
+    this.techStack = '',
+    this.level = 'Intermediate',
+    this.estimatedHours = 0,
+    this.rewardXp = 0,
+    this.categoryName = '',
+    this.totalSubmissions = 0,
+  });
+
+  final int id;
+  final String title;
+  final String slug;
+  final String shortDescription;
+  final String techStack;
+  final String level;
+  final int estimatedHours;
+  final int rewardXp;
+  final String categoryName;
+  final int totalSubmissions;
+
+  factory CapstoneProjectItem.fromJson(Map<String, dynamic> json) => CapstoneProjectItem(
+        id: _asInt(json['id']),
+        title: '${json['title'] ?? ''}',
+        slug: '${json['slug'] ?? ''}',
+        shortDescription: '${json['shortDescription'] ?? ''}',
+        techStack: '${json['techStack'] ?? ''}',
+        level: '${json['level'] ?? 'Intermediate'}',
+        estimatedHours: _asInt(json['estimatedHours']),
+        rewardXp: _asInt(json['rewardXp']),
+        categoryName: '${json['categoryName'] ?? ''}',
+        totalSubmissions: _asInt(json['totalSubmissions']),
+      );
+}
+
+class ActivityFeedEntry {
+  const ActivityFeedEntry({
+    required this.id,
+    required this.userDisplayName,
+    required this.title,
+    this.description = '',
+    this.timeAgo = '',
+    this.xpEarned = 0,
+  });
+
+  final int id;
+  final String userDisplayName;
+  final String title;
+  final String description;
+  final String timeAgo;
+  final int xpEarned;
+
+  factory ActivityFeedEntry.fromJson(Map<String, dynamic> json) => ActivityFeedEntry(
+        id: _asInt(json['id']),
+        userDisplayName: '${json['userDisplayName'] ?? ''}',
+        title: '${json['title'] ?? ''}',
+        description: '${json['description'] ?? ''}',
+        timeAgo: '${json['timeAgo'] ?? ''}',
+        xpEarned: _asInt(json['xpEarned']),
       );
 }
 

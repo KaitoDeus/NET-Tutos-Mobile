@@ -138,6 +138,23 @@ class AuthNotifier extends StateNotifier<AuthState> {
     return res;
   }
 
+  Future<AuthResult> verifyTwoFactor({
+    required String twoFactorToken,
+    required String code,
+    bool isRecoveryCode = false,
+  }) async {
+    final res = await _api.verifyTwoFactor(
+      twoFactorToken: twoFactorToken,
+      code: code,
+      isRecoveryCode: isRecoveryCode,
+    );
+    if (res.isSuccess) {
+      final streak = await _api.getStreak();
+      state = AuthState(user: res.user ?? _api.currentUser, isAuthenticated: true, streak: streak);
+    }
+    return res;
+  }
+
   Future<AuthResult> register(String username, String email, String password, String fullName) async {
     final res = await _api.register(username, email, password, fullName);
     if (res.isSuccess) {

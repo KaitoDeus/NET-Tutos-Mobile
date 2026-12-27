@@ -615,6 +615,55 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ],
           ),
         ),
+        const SizedBox(height: 10),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _QuickActionCard(
+                  item: _QuickActionItem(
+                    title: s.t('Đấu trường 1v1', 'Coding Arena'),
+                    subtitle: s.t('Phòng đấu & ELO', 'Rooms & ELO rank'),
+                    icon: Icons.sports_esports_outlined,
+                    accent: AppTokens.danger,
+                    onTap: () => context.push('/arena'),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _QuickActionCard(
+                  item: _QuickActionItem(
+                    title: s.t('Đồ án', 'Capstones'),
+                    subtitle: s.t('Dự án thực tế', 'Portfolio projects'),
+                    icon: Icons.folder_special_outlined,
+                    accent: AppTokens.info,
+                    onTap: () => context.push('/projects'),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        DevCard(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          onTap: () => context.push('/activity'),
+          child: Row(
+            children: [
+              Icon(Icons.bolt_rounded, size: 18, color: _indigoInk(context)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  s.t('Hoạt động cộng đồng gần đây', 'Recent Community Activity'),
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(color: context.textPrimary),
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: context.textMuted, size: 20),
+            ],
+          ),
+        ),
       ],
     );
   }

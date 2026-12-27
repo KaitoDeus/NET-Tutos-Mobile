@@ -167,6 +167,36 @@ class NetTutosApiClient {
     }
   }
 
+  Future<AuthResult> verifyTwoFactor({
+    required String twoFactorToken,
+    required String code,
+    bool isRecoveryCode = false,
+  }) async {
+    try {
+      final uri = MobileEndpointResolver.buildApiUri(baseUrl, 'auth/verify-2fa', {'culture': language});
+      final res = await _client
+          .post(
+            uri,
+            headers: _headers(json: true),
+            body: jsonEncode({
+              'twoFactorToken': twoFactorToken,
+              'code': code,
+              'isRecoveryCode': isRecoveryCode,
+            }),
+          )
+          .timeout(const Duration(seconds: 20));
+      final body = jsonDecode(res.body) as Map<String, dynamic>;
+      final auth = AuthResult.fromJson(body);
+      if (auth.isSuccess && auth.token != null && auth.token!.isNotEmpty) {
+        await _setToken(auth.token);
+        currentUser = auth.user;
+      }
+      return auth;
+    } catch (e) {
+      return AuthResult(isSuccess: false, requiresTwoFactor: true, message: e.toString());
+    }
+  }
+
   Future<AuthResult> register(String username, String email, String password, String fullName) async {
     try {
       final uri = MobileEndpointResolver.buildApiUri(baseUrl, 'auth/register');
@@ -1036,6 +1066,90 @@ class NetTutosApiClient {
       lastErrorMessage = e.toString();
     }
     return null;
+  }
+
+  Future<List<ArenaRoomItem>> getArenaRooms() async {
+    lastErrorMessage = null;
+    try {
+      final uri = MobileEndpointResolver.buildRootUri(baseUrl, 'api/arena/rooms');
+      final res = await _client.get(uri, headers: _headers()).timeout(const Duration(seconds: 10));
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        final raw = jsonDecode(res.body) as List<dynamic>;
+        return raw
+            .whereType<Map<String, dynamic>>()
+            .map((e) => ArenaRoomItem.fromJson(e, language == 'en'))
+            .toList();
+      }
+      lastErrorMessage = 'HTTP ${res.statusCode}';
+    } catch (e) {
+      lastErrorMessage = e.toString();
+    }
+    return const [];
+  }
+
+  Future<List<ArenaLeaderboardItem>> getArenaLeaderboard({int top = 10}) async {
+    try {
+      final uri = MobileEndpointResolver.buildRootUri(baseUrl, 'api/arena/leaderboard', {'top': '$top'});
+      final res = await _client.get(uri, headers: _headers()).timeout(const Duration(seconds: 10));
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        final raw = jsonDecode(res.body) as List<dynamic>;
+        return raw.whereType<Map<String, dynamic>>().map(ArenaLeaderboardItem.fromJson).toList();
+      }
+    } catch (_) {}
+    return const [];
+  }
+
+  Future<bool> joinArenaRoom({required String roomCode, required String playerName}) async {
+    try {
+      final uri = MobileEndpointResolver.buildRootUri(baseUrl, 'api/arena/join');
+      final res = await _client
+          .post(
+            uri,
+            headers: _headers(json: true),
+            body: jsonEncode({'roomCode': roomCode, 'playerName': playerName}),
+          )
+          .timeout(const Duration(seconds: 10));
+      return res.statusCode >= 200 && res.statusCode < 300;
+    } catch (e) {
+      lastErrorMessage = e.toString();
+      return false;
+    }
+  }
+
+  Future<List<CapstoneProjectItem>> getCapstoneProjects() async {
+    lastErrorMessage = null;
+    try {
+      final uri = MobileEndpointResolver.buildRootUri(baseUrl, 'api/projects', {'culture': language});
+      final res = await _client.get(uri, headers: _headers()).timeout(const Duration(seconds: 10));
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        final raw = jsonDecode(res.body) as List<dynamic>;
+        return raw.whereType<Map<String, dynamic>>().map(CapstoneProjectItem.fromJson).toList();
+      }
+      lastErrorMessage = 'HTTP ${res.statusCode}';
+    } catch (e) {
+      lastErrorMessage = e.toString();
+    }
+    return const [];
+  }
+
+  Future<List<ActivityFeedEntry>> getActivityFeed({int limit = 20}) async {
+    lastErrorMessage = null;
+    try {
+      final uri = MobileEndpointResolver.buildRootUri(
+        baseUrl,
+        'api/activity',
+        {'limit': '$limit', 'culture': language},
+      );
+      final res = await _client.get(uri, headers: _headers()).timeout(const Duration(seconds: 10));
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        final raw = jsonDecode(res.body) as List<dynamic>;
+        return raw.whereType<Map<String, dynamic>>().map(ActivityFeedEntry.fromJson).toList();
+      }
+      lastErrorMessage = 'HTTP ${res.statusCode}';
+    } catch (e) {
+      lastErrorMessage = e.toString();
+    }
+    return const [];
   }
 
   Future<int> clearTempCache() async {

@@ -18,7 +18,7 @@ Cross-platform **Flutter / Dart** mobile client for **[NET-Tutos](https://github
 | :---: | :---: | :---: | :---: |
 | <img src="docs/assets/home-light.png" width="190" alt="Home screen in light mode" /> | <img src="docs/assets/lessons-light.png" width="190" alt="Lessons catalog in light mode" /> | <img src="docs/assets/roadmap-dark.png" width="190" alt="Learning roadmap in dark mode" /> | <img src="docs/assets/voice-dark.png" width="190" alt="Voice interview lab in dark mode" /> |
 
-*(Captured on Android 16 emulator. Later additions—C# Code Playground, Coding Challenges Judge, CheatSheet, Certificates, Study Planner, Timed Exams, and Leaderboard/Badges—are included in the app and covered by `39` automated tests.)*
+*(Captured on Android 16 emulator. Later additions—C# Code Playground, Coding Challenges Judge, CheatSheet, Certificates, Study Planner, Timed Exams, Leaderboard/Badges, Coding Arena, Capstone Projects, Activity Feed, and TOTP MFA 2-step login—are included in the app and covered by `42` automated tests.)*
 
 ---
 
@@ -32,8 +32,8 @@ Cross-platform **Flutter / Dart** mobile client for **[NET-Tutos](https://github
 - **Interactive Practice Suite**:
   - **C# Code Playground** (`/code-playground`): Roslyn execution via `POST /Playground/Execute`, offline draft persistence, and inline guest-friendly **Ask Atus** error explanation & Big-O review.
   - **Coding Challenges Online Judge** (`/challenges`): 14 challenges (56 test cases, hidden tests redacted on server), offline list cache, live XP sync.
-  - **SQL Sandbox** (`/sql-sandbox`): 12 read-only SQLite challenges with offline schema/challenge cache.
-  - **CheatSheet** (`/cheatsheet`), **Certificates** (`/certificates`), **Study Planner** (`/planner`), **Timed Exams** (`/exams`), and **Leaderboard + 10 Badges** (`/leaderboard`, `/account`).
+  - **1v1 Coding Arena** (`/arena`), **Capstone Projects** (`/projects`), **Activity Feed** (`/activity`), **SQL Sandbox** (`/sql-sandbox`), **CheatSheet** (`/cheatsheet`), **Certificates** (`/certificates`), **Study Planner** (`/planner`), **Timed Exams** (`/exams`), and **Leaderboard + 10 Badges** (`/leaderboard`, `/account`).
+- **TOTP MFA Two-Step Sign-In**: Supports authenticator 6-digit codes and single-use recovery codes via `/api/mobile/auth/verify-2fa`.
 - **Daily Streak Reminders**: Local notifications via `flutter_local_notifications`.
 
 ---
