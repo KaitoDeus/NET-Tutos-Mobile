@@ -34,3 +34,11 @@ jobs:
           flutter analyze --no-fatal-infos
           flutter test
           flutter build apk --release
+
+      - name: Upload Release APK Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: net-tutos-mobile-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14

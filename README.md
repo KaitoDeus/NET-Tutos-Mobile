@@ -1,5 +1,6 @@
 # NET-Tutos Mobile (Flutter / Dart)
 
+[![Flutter CI](https://github.com/KaitoDeus/NET-Tutos-Mobile/actions/workflows/flutter-ci.yml/badge.svg)](https://github.com/KaitoDeus/NET-Tutos-Mobile/actions/workflows/flutter-ci.yml)
 [![Flutter](https://img.shields.io/badge/Flutter-3.50-02569B?logo=flutter&logoColor=white)](https://flutter.dev/)
 [![Dart](https://img.shields.io/badge/Dart-3.14-0175C2?logo=dart&logoColor=white)](https://dart.dev/)
 [![Backend](https://img.shields.io/badge/Backend-NET--Tutos_(.NET_10)-512BD4?logo=dotnet&logoColor=white)](https://github.com/KaitoDeus/NET-Tutos)
@@ -7,7 +8,17 @@
 Cross-platform **Flutter / Dart** mobile client for **[NET-Tutos](https://github.com/KaitoDeus/NET-Tutos)** — an enterprise .NET 10 & C# 14 distributed learning platform. This repository is split out from the main backend monorepo (preserving its Git history) and linked back into [`NET-Tutos`](https://github.com/KaitoDeus/NET-Tutos) as a Git submodule at `mobile-flutter/`.
 
 > **Backend Companion Repository:** [github.com/KaitoDeus/NET-Tutos](https://github.com/KaitoDeus/NET-Tutos)  
-> Android Package ID: `com.nettutos.mobile.flutter` (runs side-by-side alongside the legacy `.NET MAUI 10` client).
+> Android Package ID: `com.nettutos.mobile.flutter` — **sole mobile client** (legacy `.NET MAUI 10` client was retired in Phase 50).
+
+---
+
+## Screenshots
+
+| Home (Light) | 101 Lessons (Light) | Roadmap (Dark) | Voice Lab (Dark) |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/assets/home-light.png" width="190" alt="Home screen in light mode" /> | <img src="docs/assets/lessons-light.png" width="190" alt="Lessons catalog in light mode" /> | <img src="docs/assets/roadmap-dark.png" width="190" alt="Learning roadmap in dark mode" /> | <img src="docs/assets/voice-dark.png" width="190" alt="Voice interview lab in dark mode" /> |
+
+*(Captured on Android 16 emulator. Later additions—C# Code Playground, Coding Challenges Judge, CheatSheet, Certificates, Study Planner, Timed Exams, and Leaderboard/Badges—are included in the app and covered by `39` automated tests.)*
 
 ---
 
@@ -38,10 +49,11 @@ Cross-platform **Flutter / Dart** mobile client for **[NET-Tutos](https://github
    flutter test
    flutter run
    ```
-3. Build Android debug APK:
+3. Build Android debug APK locally:
    ```powershell
    flutter build apk --debug --target-platform android-x64
    ```
+4. **Download CI Release APK:** Every run of [Flutter Mobile CI](https://github.com/KaitoDeus/NET-Tutos-Mobile/actions/workflows/flutter-ci.yml) uploads `net-tutos-mobile-release-apk` (`app-release.apk`, retained for 14 days). *(Currently signed with debug keys until a production Android release keystore is configured via GitHub Secrets.)*
 
 ## License
 
