@@ -1,6 +1,7 @@
 # NET-Tutos Mobile (Flutter / Dart)
 
 [![Flutter CI](https://github.com/KaitoDeus/NET-Tutos-Mobile/actions/workflows/flutter-ci.yml/badge.svg)](https://github.com/KaitoDeus/NET-Tutos-Mobile/actions/workflows/flutter-ci.yml)
+[![Release](https://img.shields.io/github/v/release/KaitoDeus/NET-Tutos-Mobile?color=10B981)](https://github.com/KaitoDeus/NET-Tutos-Mobile/releases/latest)
 [![Flutter](https://img.shields.io/badge/Flutter-3.50-02569B?logo=flutter&logoColor=white)](https://flutter.dev/)
 [![Dart](https://img.shields.io/badge/Dart-3.14-0175C2?logo=dart&logoColor=white)](https://dart.dev/)
 [![Backend](https://img.shields.io/badge/Backend-NET--Tutos_(.NET_10)-512BD4?logo=dotnet&logoColor=white)](https://github.com/KaitoDeus/NET-Tutos)
@@ -45,15 +46,17 @@ Cross-platform **Flutter / Dart** mobile client for **[NET-Tutos](https://github
 2. Run locally:
    ```powershell
    flutter pub get
-   flutter analyze --no-fatal-infos
-   flutter test
+   flutter analyze
+   flutter test -j 1
    flutter run
    ```
 3. Build Android debug APK locally:
    ```powershell
    flutter build apk --debug --target-platform android-x64
    ```
-4. **Download CI Release APK:** Every run of [Flutter Mobile CI](https://github.com/KaitoDeus/NET-Tutos-Mobile/actions/workflows/flutter-ci.yml) uploads `net-tutos-mobile-release-apk` (`app-release.apk`, retained for 14 days). *(Currently signed with debug keys until a production Android release keystore is configured via GitHub Secrets.)*
+4. **Download Release APK:**
+   - **Permanent Releases:** Grab `net-tutos-mobile-v1.0.1.apk` from [GitHub Releases (`v1.0.1`)](https://github.com/KaitoDeus/NET-Tutos-Mobile/releases/tag/v1.0.1) (auto-published on `v*.*.*` tags via `.github/workflows/release.yml`).
+   - **Per-commit CI Artifact:** Every [Flutter Mobile CI](https://github.com/KaitoDeus/NET-Tutos-Mobile/actions/workflows/flutter-ci.yml) run also uploads `net-tutos-mobile-release-apk` (`app-release.apk`, retained for 14 days). *(Portfolio/local showcase build — signed with debug keys.)*
 
 ## License
 
