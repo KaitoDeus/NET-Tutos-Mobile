@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Strict design tokens derived directly from docs/DESIGN.md.
 /// Grounded Zinc/Slate neutrals, 1px hairline borders, disciplined 4-8px radii,
