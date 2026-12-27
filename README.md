@@ -1,17 +1,48 @@
-# net_tutos_mobile
+# NET-Tutos Mobile (Flutter / Dart)
 
-A new Flutter project.
+[![Flutter](https://img.shields.io/badge/Flutter-3.50-02569B?logo=flutter&logoColor=white)](https://flutter.dev/)
+[![Dart](https://img.shields.io/badge/Dart-3.14-0175C2?logo=dart&logoColor=white)](https://dart.dev/)
+[![Backend](https://img.shields.io/badge/Backend-NET--Tutos_(.NET_10)-512BD4?logo=dotnet&logoColor=white)](https://github.com/KaitoDeus/NET-Tutos)
+
+Cross-platform **Flutter / Dart** mobile client for **[NET-Tutos](https://github.com/KaitoDeus/NET-Tutos)** — an enterprise .NET 10 & C# 14 distributed learning platform. This repository is split out from the main backend monorepo (preserving its Git history) and linked back into [`NET-Tutos`](https://github.com/KaitoDeus/NET-Tutos) as a Git submodule at `mobile-flutter/`.
+
+> **Backend Companion Repository:** [github.com/KaitoDeus/NET-Tutos](https://github.com/KaitoDeus/NET-Tutos)  
+> Android Package ID: `com.nettutos.mobile.flutter` (runs side-by-side alongside the legacy `.NET MAUI 10` client).
+
+---
+
+## Features
+
+- **4-Tab Developer-Tool UI (`docs/DESIGN.md` tokens)**: `Home`, `Lessons`, `Roadmap`, `Account` with Light & Dark Zinc/Slate palettes, 1px hairline cards, and solid `#512BD4` accents.
+- **Bilingual VI / EN (`AppStrings`)**: Live Vietnamese/English switching without restarting across tabs, cards, quizzes, badges, and practice tools.
+- **101 Tutorials & Quizzes**: Markdown reader, offline atomic caching (`OfflineTutorialStore`), server-graded quizzes with idempotent `+10 XP` sync.
+- **Atus AI Tutor & Voice Training**: Real-time SSE streaming chat with conversation history sync, `vi-VN`/`en-US` STT, and Neural TTS playback.
+- **Offline Leitner Flashcards**: 5-box spaced-repetition scheduler with atomic outbox batch sync.
+- **Interactive Practice Suite**:
+  - **C# Code Playground** (`/code-playground`): Roslyn execution via `POST /Playground/Execute`, offline draft persistence, and inline guest-friendly **Ask Atus** error explanation & Big-O review.
+  - **Coding Challenges Online Judge** (`/challenges`): 14 challenges (56 test cases, hidden tests redacted on server), offline list cache, live XP sync.
+  - **SQL Sandbox** (`/sql-sandbox`): 12 read-only SQLite challenges with offline schema/challenge cache.
+  - **CheatSheet** (`/cheatsheet`), **Certificates** (`/certificates`), **Study Planner** (`/planner`), **Timed Exams** (`/exams`), and **Leaderboard + 10 Badges** (`/leaderboard`, `/account`).
+- **Daily Streak Reminders**: Local notifications via `flutter_local_notifications`.
+
+---
 
 ## Getting Started
 
-This project is a starting point for a Flutter application.
+1. Start the companion **[NET-Tutos](https://github.com/KaitoDeus/NET-Tutos)** backend (`localhost:5000` / Gateway or `localhost:5001` / Web BFF).
+   - Android emulators connect via `http://10.0.2.2:5000/api/mobile` (configurable in **Settings**).
+2. Run locally:
+   ```powershell
+   flutter pub get
+   flutter analyze --no-fatal-infos
+   flutter test
+   flutter run
+   ```
+3. Build Android debug APK:
+   ```powershell
+   flutter build apk --debug --target-platform android-x64
+   ```
 
-A few resources to get you started if this is your first Flutter project:
+## License
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+MIT — see the companion repository [KaitoDeus/NET-Tutos](https://github.com/KaitoDeus/NET-Tutos/blob/main/LICENSE).
